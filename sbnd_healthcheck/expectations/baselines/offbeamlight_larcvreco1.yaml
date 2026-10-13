@@ -1,0 +1,292 @@
+# Accepted-baseline expectations, written by sbnd-healthcheck --write-baseline.
+# Each rule marks an oddity seen in a reviewed sample as expected for the same
+# sample type / file type / stream. Edit or delete rules freely.
+expected:
+- match: ^crthit_crthit_tree:_crthit_v\._tagger$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): '''''
+- match: ^crthit_crthit_tree:_crthit_v\._ts0_ns_corr$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 307.2, n=511929'
+- match: ^crthit_crthit_tree:_crthit_v\._ts0_s$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 0, n=511929'
+- match: ^crthit_crthit_tree:_crthit_v\._ts0_s_corr$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = -57.4, n=511929'
+- match: ^crthit_crthit_tree:_crthit_v\._feb_id$
+  allow:
+  - EMPTY
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): 250 entries, all empty'
+- match: ^opflash_tpc0_tree:_flash_v\._fastToTotal$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 1, n=3249'
+- match: ^opflash_tpc0_tree:_flash_v\._inBeamFrame$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 0, n=3249'
+- match: ^opflash_tpc0_tree:_flash_v\._onBeamTime$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 0, n=3249'
+- match: ^opflash_tpc0_tree:_flash_v\._timeWidth$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 4, n=3249'
+- match: ^opflash_tpc0_tree:_flash_v\._xWidth$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = -1, n=3249'
+- match: ^opflash_tpc0_tree:_flash_v\._wireCenters$
+  allow:
+  - EMPTY
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): 250 entries, all empty'
+- match: ^opflash_tpc0_tree:_flash_v\._wireWidths$
+  allow:
+  - EMPTY
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): 250 entries, all empty'
+- match: ^opflash_tpc1_tree:_flash_v\._fastToTotal$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 1, n=3304'
+- match: ^opflash_tpc1_tree:_flash_v\._inBeamFrame$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 0, n=3304'
+- match: ^opflash_tpc1_tree:_flash_v\._onBeamTime$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 0, n=3304'
+- match: ^opflash_tpc1_tree:_flash_v\._timeWidth$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 4, n=3304'
+- match: ^opflash_tpc1_tree:_flash_v\._xWidth$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = -1, n=3304'
+- match: ^opflash_tpc1_tree:_flash_v\._wireCenters$
+  allow:
+  - EMPTY
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): 250 entries, all empty'
+- match: ^opflash_tpc1_tree:_flash_v\._wireWidths$
+  allow:
+  - EMPTY
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): 250 entries, all empty'
+- match: ^sparse3d_reco_tree:_id$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 9.22e+18, 100% sentinel, n=250'
+- match: ^sparse3d_reco_chi2_tree:_id$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 9.22e+18, 100% sentinel, n=250'
+- match: ^sparse3d_reco_cryo_tree:_id$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 9.22e+18, 100% sentinel, n=250'
+- match: ^sparse3d_reco_cryo_tree:_voxel_v\._value$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 0, n=50113856'
+- match: ^sparse3d_reco_hit_charge0_tree:_id$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 9.22e+18, 100% sentinel, n=250'
+- match: ^sparse3d_reco_hit_charge1_tree:_id$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 9.22e+18, 100% sentinel, n=250'
+- match: ^sparse3d_reco_hit_charge2_tree:_id$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 9.22e+18, 100% sentinel, n=250'
+- match: ^sparse3d_reco_hit_key0_tree:_id$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 9.22e+18, 100% sentinel, n=250'
+- match: ^sparse3d_reco_hit_key1_tree:_id$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 9.22e+18, 100% sentinel, n=250'
+- match: ^sparse3d_reco_hit_key2_tree:_id$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 9.22e+18, 100% sentinel, n=250'
+- match: ^sparse3d_reco_nhits_tree:_id$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 9.22e+18, 100% sentinel, n=250'
+- match: ^sparse3d_reco_occupancy_tree:_id$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 9.22e+18, 100% sentinel, n=250'
+- match: ^sparse3d_reco_tpc_tree:_id$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: larcv
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_v10_06_00_02_larcvreco1_sbnd (2026-10-13,
+    lhagaman): = 9.22e+18, 100% sentinel, n=250'

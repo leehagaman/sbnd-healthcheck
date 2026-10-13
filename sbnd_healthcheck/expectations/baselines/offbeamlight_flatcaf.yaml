@@ -1,0 +1,1197 @@
+# Accepted-baseline expectations, written by sbnd-healthcheck --write-baseline.
+# Each rule marks an oddity seen in a reviewed sample as expected for the same
+# sample type / file type / stream. Edit or delete rules freely.
+expected:
+- match: ^recTree:rec\.ncrt_hits$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.ncrt_tracks$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.ncrtpmt_matches$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.nfake_reco$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.pass_flashtrig$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.crt_hits(\.|$)
+  allow:
+  - CONSTANT
+  - EMPTY
+  - EMPTY_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 19 variables: 18 EMPTY, 1 CONSTANT'
+- match: ^recTree:rec\.crt_tracks(\.|$)
+  allow:
+  - CONSTANT
+  - EMPTY
+  - EMPTY_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 38 variables: 37 EMPTY, 1 CONSTANT'
+- match: ^recTree:rec\.crtpmt_matches(\.|$)
+  allow:
+  - CONSTANT
+  - EMPTY
+  - EMPTY_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 24 variables: 23 EMPTY, 1 CONSTANT'
+- match: ^recTree:rec\.fake_reco(\.|$)
+  allow:
+  - CONSTANT
+  - EMPTY
+  - EMPTY_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 20 variables: 19 EMPTY, 1 CONSTANT'
+- match: ^recTree:rec\.hdr\.husk$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.hdr\.mctype$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.hdr\.nbnbinfo$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.hdr\.nnumiinfo$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.hdr\.noffbeamnumi$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.hdr\.proc$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.hdr\.sourceNameHash$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 2.08e+09, n=238'
+- match: ^recTree:rec\.hdr\.subevt$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.hdr\.bnbinfo(\.|$)
+  allow:
+  - CONSTANT
+  - EMPTY
+  - EMPTY_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 47 variables: 46 EMPTY, 1 CONSTANT'
+- match: ^recTree:rec\.hdr\.numiinfo(\.|$)
+  allow:
+  - CONSTANT
+  - EMPTY
+  - EMPTY_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 36 variables: 35 EMPTY, 1 CONSTANT'
+- match: ^recTree:rec\.hdr\.sourceName\.\.length$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 51, n=238'
+- match: ^recTree:rec\.hdr\.spillbnbinfo(\.|$)
+  allow:
+  - ALL_NAN
+  - ALL_SENTINEL
+  - CONSTANT
+  - EMPTY
+  - UNSET_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 43 variables: 34 ALL_NAN, 3 CONSTANT, 3 EMPTY, 3 ALL_SENTINEL'
+- match: ^recTree:rec\.hdr\.spillnumiinfo(\.|$)
+  allow:
+  - ALL_NAN
+  - ALL_SENTINEL
+  - CONSTANT
+  - EMPTY
+  - UNSET_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 28 variables: 10 ALL_NAN, 7 CONSTANT, 7 EMPTY, 4 ALL_SENTINEL'
+- match: ^recTree:rec\.hdr\.triggerinfo\.beam_gate_det_time$
+  allow:
+  - ALL_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): 100% NaN, n=238'
+- match: ^recTree:rec\.hdr\.triggerinfo\.global_trigger_det_time$
+  allow:
+  - ALL_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): 100% NaN, n=238'
+- match: ^recTree:rec\.hdr\.triggerinfo\.trigger_within_gate$
+  allow:
+  - ALL_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): 100% NaN, n=238'
+- match: ^recTree:rec\.hdr\.triggerinfo\.source_type$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 4.29e+09, 100% sentinel, n=238'
+- match: ^recTree:rec\.hdr\.triggerinfo\.trigger_type$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 4.29e+09, 100% sentinel, n=238'
+- match: ^recTree:rec\.hdr\.triggerinfo\.gate_count$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.hdr\.triggerinfo\.gate_delta$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -1, n=238'
+- match: ^recTree:rec\.hdr\.triggerinfo\.gate_id$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.hdr\.triggerinfo\.prev_global_trigger_time$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.hdr\.triggerinfo\.trigger_count$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.hdr\.triggerinfo\.trigger_id$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.opflashes\.cryo$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -5, 100% sentinel, n=6180'
+- match: ^recTree:rec\.opflashes\.firstpmt$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -5, 100% sentinel, n=6180'
+- match: ^recTree:rec\.opflashes\.timemean$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -9999, 100% sentinel, n=6180'
+- match: ^recTree:rec\.opflashes\.timesd$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -5, 100% sentinel, n=6180'
+- match: ^recTree:rec\.opflashes\.fasttototal$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 1, n=6180'
+- match: ^recTree:rec\.opflashes\.onbeamtime$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=6180'
+- match: ^recTree:rec\.opflashes\.timewidth$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 4, n=6180'
+- match: ^recTree:rec\.opflashes\.peperwall\.0$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -5, 100% sentinel, n=6180'
+- match: ^recTree:rec\.opflashes\.peperwall\.1$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -5, 100% sentinel, n=6180'
+- match: ^recTree:rec\.opflashes\.width\.x$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -1, n=6180'
+- match: ^recTree:rec\.reco\.nhit$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.reco\.npfp$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.reco\.hit(\.|$)
+  allow:
+  - CONSTANT
+  - EMPTY
+  - EMPTY_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 15 variables: 14 EMPTY, 1 CONSTANT'
+- match: ^recTree:rec\.reco\.pfp(\.|$)
+  allow:
+  - CONSTANT
+  - EMPTY
+  - EMPTY_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 461 variables: 460 EMPTY, 1 CONSTANT'
+- match: ^recTree:rec\.reco\.stub\.planes\.\.length$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 1, n=570'
+- match: ^recTree:rec\.sbnd_frames\.frameTdcBes$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.sbnd_frames\.frameTdcRwm$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.sbnd_frames\.timingType$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=238'
+- match: ^recTree:rec\.slc\.ng_filt_pass_frac$
+  allow:
+  - ALL_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): 100% NaN, n=2245'
+- match: ^recTree:rec\.slc\.charge$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 3.4e+38, 100% sentinel, n=2245'
+- match: ^recTree:rec\.slc\.producer$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=2245'
+- match: ^recTree:rec\.slc\.barycenterFM\.chargeCenterXLocal$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -9999, 89% NaN, 100% sentinel, n=2245'
+- match: ^recTree:rec\.slc\.barycenterFM\.deltaT$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -9999, 100% sentinel, n=2245'
+- match: ^recTree:rec\.slc\.barycenterFM\.deltaY_Trigger$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -9999, 89% NaN, 100% sentinel, n=2245'
+- match: ^recTree:rec\.slc\.barycenterFM\.deltaZ_Trigger$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -9999, 89% NaN, 100% sentinel, n=2245'
+- match: ^recTree:rec\.slc\.barycenterFM\.flashAsymmetry$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -9999, 100% sentinel, n=2245'
+- match: ^recTree:rec\.slc\.barycenterFM\.flashFirstHit$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -9999, 89% NaN, 100% sentinel, n=2245'
+- match: ^recTree:rec\.slc\.barycenterFM\.flashWidth\.x$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -9999, 100% sentinel, n=2245'
+- match: ^recTree:rec\.slc\.barycenterFM\.overlapY$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -9999, 89% NaN, 100% sentinel, n=2245'
+- match: ^recTree:rec\.slc\.barycenterFM\.overlapZ$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -9999, 89% NaN, 100% sentinel, n=2245'
+- match: ^recTree:rec\.slc\.crumbs_result(\.|$)
+  allow:
+  - ALL_NAN
+  - ALL_SENTINEL
+  - EMPTY
+  - UNSET_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 26 variables: 21 ALL_NAN, 5 ALL_SENTINEL'
+- match: ^recTree:rec\.slc\.fake_reco(\.|$)
+  allow:
+  - ALL_NAN
+  - ALL_SENTINEL
+  - CONSTANT
+  - EMPTY
+  - UNSET_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 19 variables: 8 ALL_NAN, 5 CONSTANT, 5 EMPTY, 1 ALL_SENTINEL'
+- match: ^recTree:rec\.slc\.fmatch(\.|$)
+  allow:
+  - ALL_NAN
+  - CONSTANT
+  - EMPTY
+  - UNSET_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 23 variables: 22 ALL_NAN, 1 CONSTANT'
+- match: ^recTree:rec\.slc\.fmatchara(\.|$)
+  allow:
+  - ALL_NAN
+  - CONSTANT
+  - EMPTY
+  - UNSET_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 23 variables: 22 ALL_NAN, 1 CONSTANT'
+- match: ^recTree:rec\.slc\.fmatchop(\.|$)
+  allow:
+  - ALL_NAN
+  - CONSTANT
+  - EMPTY
+  - UNSET_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 23 variables: 22 ALL_NAN, 1 CONSTANT'
+- match: ^recTree:rec\.slc\.fmatchopara(\.|$)
+  allow:
+  - ALL_NAN
+  - CONSTANT
+  - EMPTY
+  - UNSET_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 23 variables: 22 ALL_NAN, 1 CONSTANT'
+- match: ^recTree:rec\.slc\.opt0\.hypoPE$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [108.7, 9.552e+04] mean 6167, 83% NaN, n=2245'
+- match: ^recTree:rec\.slc\.opt0\.measPE$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [141.7, 3.791e+04] mean 5962, 83% NaN, n=2245'
+- match: ^recTree:rec\.slc\.opt0\.score$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [0.1112, 1279] mean 124.7, 83% NaN, n=2245'
+- match: ^recTree:rec\.slc\.opt0\.time$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [-0.6924, 5.647] mean 1.043, 83% NaN, n=2245'
+- match: ^recTree:rec\.slc\.opt0_sec(\.|$)
+  allow:
+  - EMPTY
+  - MOSTLY_NAN
+  - MOSTLY_SENTINEL
+  - UNSET_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 5 variables: 4 MOSTLY_NAN, 1 MOSTLY_SENTINEL'
+- match: ^recTree:rec\.slc\.reco\.hit(\.|$)
+  allow:
+  - CONSTANT
+  - EMPTY
+  - UNSET_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 16 variables: 14 EMPTY, 2 CONSTANT'
+- match: ^recTree:rec\.slc\.reco\.pfp\.ngscore(\.|$)
+  allow:
+  - ALL_NAN
+  - CONSTANT
+  - EMPTY
+  - UNSET_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 7 variables: 6 ALL_NAN, 1 CONSTANT'
+- match: ^recTree:rec\.slc\.reco\.pfp\.razzled(\.|$)
+  allow:
+  - ALL_SENTINEL
+  - EMPTY
+  - UNSET_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 7 variables: 7 ALL_SENTINEL'
+- match: ^recTree:rec\.slc\.reco\.pfp\.shw\.razzle(\.|$)
+  allow:
+  - ALL_SENTINEL
+  - EMPTY
+  - UNSET_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 5 variables: 5 ALL_SENTINEL'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.crthit(\.|$)
+  allow:
+  - ALL_NAN
+  - ALL_SENTINEL
+  - CONSTANT
+  - EMPTY
+  - UNSET_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 27 variables: 17 ALL_NAN, 7 CONSTANT, 2 EMPTY, 1 ALL_SENTINEL'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.crtspacepoint\.spacepoint\.position(\.|$)
+  allow:
+  - EMPTY
+  - MOSTLY_NAN
+  - UNSET_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 3 variables: 3 MOSTLY_NAN'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.crtspacepoint\.spacepoint\.position_err(\.|$)
+  allow:
+  - EMPTY
+  - MOSTLY_NAN
+  - UNSET_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 3 variables: 3 MOSTLY_NAN'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.dazzle(\.|$)
+  allow:
+  - ALL_SENTINEL
+  - EMPTY
+  - UNSET_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 6 variables: 6 ALL_SENTINEL'
+- match: ^recTree:rec\.slc\.reco\.pfp\.t0$
+  allow:
+  - ALL_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): 100% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.crttrack\.angle$
+  allow:
+  - ALL_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): 100% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.crttrack\.time$
+  allow:
+  - ALL_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): 100% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.chi2pid\.0\.pdg$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -999, 100% sentinel, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.chi2pid\.1\.pdg$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -999, 100% sentinel, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.chi2pid\.2\.pdg$
+  allow:
+  - ALL_SENTINEL
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = -999, 100% sentinel, n=13571'
+- match: ^recTree:rec\.slc\.reco\.nhit$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=2245'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.is_bwd_kaon$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.is_bwd_muon$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.is_bwd_pion$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.is_bwd_proton$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 0, n=13571'
+- match: ^recTree:rec\.slc\.reco\.stub\.planes\.\.length$
+  allow:
+  - CONSTANT
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): = 1, n=570'
+- match: ^recTree:rec\.slc\.reco\.pfp\.cnnscore\.endmichel$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [2.9e-05, 0.9249] mean 0.1284, 93% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.cnnscore\.michel$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [1.25e-05, 0.993] mean 0.1567, 93% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.cnnscore\.noise$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [1.03e-07, 0.07677] mean 0.001809, 93% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.cnnscore\.shower$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [0.01003, 0.9996] mean 0.5343, 93% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.cnnscore\.track$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [0.000376, 0.99] mean 0.4639, 93% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.crtsbndtrack\.score$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [1.546, 150] mean 40.2, 95% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.crtsbndtrack\.track\.pe$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [123.3, 1.5e+04] mean 407.1, 95% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.crtsbndtrack\.track\.time$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [-1.41e+06, 1.48e+06] mean 1.62e+05, 95% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.crtsbndtrack\.track\.time_err$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [0.01543, 33.18] mean 10.1, 95% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.crtsbndtrack\.track\.tof$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [0.03086, 66.36] mean 21.06, 95% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.crtspacepoint\.score$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [0.1147, 69.82] mean 19.04, 90% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.crtspacepoint\.spacepoint\.pe$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [60.23, 1933] mean 186, 90% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.crtspacepoint\.spacepoint\.time$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [-1.42e+06, 1.48e+06] mean 1.83e+05, 90% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.crtspacepoint\.spacepoint\.time_err$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [0, 6.641] mean 0.1298, 90% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.bwdP_err_kaon$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [-1, 7.49] mean 0.6353, 75% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.bwdP_err_muon$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [-1, 7.49] mean 0.7998, 75% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.bwdP_err_pion$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [-1, 7.49] mean 0.68, 75% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.bwdP_err_proton$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [-1, 7.49] mean 0.7826, 75% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.bwdP_kaon$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [0.01, 7.5] mean 1.161, 75% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.bwdP_muon$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [0.01, 7.5] mean 0.7833, 75% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.bwdP_pion$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [0.01, 7.5] mean 0.9483, 75% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.bwdP_proton$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [0.01, 7.5] mean 0.7934, 75% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.fwdP_err_kaon$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [-1, 7.49] mean 0.6135, 75% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.fwdP_err_muon$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [-1, 7.49] mean 0.7919, 75% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.fwdP_err_pion$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [-1, 7.49] mean 0.6731, 75% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.fwdP_err_proton$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [-1, 7.49] mean 0.7685, 75% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.fwdP_kaon$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [0.01, 7.5] mean 1.175, 75% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.fwdP_muon$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [0.01, 7.5] mean 0.7891, 75% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.fwdP_pion$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [0.01, 7.5] mean 0.9579, 75% NaN, n=13571'
+- match: ^recTree:rec\.slc\.reco\.pfp\.trk\.mcsP\.fwdP_proton$
+  allow:
+  - MOSTLY_NAN
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): [0.01, 7.5] mean 0.7993, 75% NaN, n=13571'
+- match: ^recTree:rec\.slc\.tmatch(\.|$)
+  allow:
+  - ALL_NAN
+  - ALL_SENTINEL
+  - EMPTY
+  - UNSET_COLLECTION
+  when:
+    sample: data
+    filetype: flatcaf
+    stream: offbeamlight
+  reason: 'accepted baseline from data_SBND2026A_gen1_OffBeam-Run1-Post1e20_offbeamlight_Part2_v10_06_00_09_flatcaf_sbnd (2026-10-13,
+    lhagaman): all 6 variables: 5 ALL_NAN, 1 ALL_SENTINEL'

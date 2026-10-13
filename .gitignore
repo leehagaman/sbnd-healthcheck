@@ -1,0 +1,17 @@
+# Python deps pip-installed by the launcher on first run (see requirements.txt)
+pylib/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Partial copies and local outputs, in case --cache-dir / --report-dir point here
+*.part
+*.root
+reports/
+
+# Editor / OS clutter
+*.swp
+*.swo
+*~
+.DS_Store

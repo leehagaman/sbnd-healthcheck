@@ -1,0 +1,43 @@
+#!/bin/bash
+# sbnd-healthcheck: production health check for a SAM definition.
+#
+# Usage: sbnd-healthcheck <sam_definition> [options]     (see --help)
+#
+# Works from the AL9 host (re-launches itself inside the SL7 dev container)
+# or from inside an SL7 shell where sbndcode is (or isn't yet) set up.
+
+HC_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+HC_SBNDCODE_VERSION="${HC_SBNDCODE_VERSION:-v10_14_02_03}"
+HC_SBNDCODE_QUALS="${HC_SBNDCODE_QUALS:-e26:prof}"
+SL7_IMAGE=/cvmfs/singularity.opensciencegrid.org/fermilab/fnal-dev-sl7:latest
+APPTAINER=/cvmfs/oasis.opensciencegrid.org/mis/apptainer/current/bin/apptainer
+
+# 1. Get into SL7 if we aren't already.
+if ! grep -q "release 7" /etc/redhat-release 2>/dev/null; then
+    [[ -d /scratch ]] && export APPTAINER_BINDPATH+="${APPTAINER_BINDPATH:+,}/scratch"
+    [[ -d "/run/user/$(id -u)" ]] && export APPTAINER_BINDPATH+="${APPTAINER_BINDPATH:+,}/run/user/$(id -u)"
+    exec "$APPTAINER" exec --pid --ipc \
+        -B /etc/hosts,/tmp,/opt,/cvmfs,/exp/,/pnfs/,/nashome \
+        -B /etc/grid-security/ \
+        --home ~/:"${HOME}" --pwd "${PWD}" \
+        "$SL7_IMAGE" /bin/bash "$HC_DIR/sbnd-healthcheck" "$@"
+fi
+
+# 2. Set up sbndcode (for samweb, ROOT, python) unless already done.
+if ! python3 -c "import samweb_client" >/dev/null 2>&1; then
+    echo -e "\033[2mSetting up sbndcode ${HC_SBNDCODE_VERSION} -q ${HC_SBNDCODE_QUALS} ...\033[0m" >&2
+    source /cvmfs/sbnd.opensciencegrid.org/products/sbnd/setup_sbnd.sh >/dev/null 2>&1
+    setup sbndcode "$HC_SBNDCODE_VERSION" -q "$HC_SBNDCODE_QUALS" >/dev/null 2>&1 || {
+        echo "Failed to set up sbndcode ${HC_SBNDCODE_VERSION}" >&2; exit 3; }
+fi
+
+# 3. Local python deps (uproot, awkward, rich, pyyaml) live in pylib/.
+if [[ ! -d "$HC_DIR/pylib/uproot" ]]; then
+    echo "Installing python dependencies into $HC_DIR/pylib ..." >&2
+    python3 -m pip install -q --target "$HC_DIR/pylib" -r "$HC_DIR/requirements.txt" || exit 3
+    # larsoft's numpy must win over a pip-installed one (ROOT is built against it)
+    rm -rf "$HC_DIR"/pylib/numpy "$HC_DIR"/pylib/numpy-*.dist-info "$HC_DIR"/pylib/numpy.libs
+fi
+export PYTHONPATH="$HC_DIR:$HC_DIR/pylib${PYTHONPATH:+:$PYTHONPATH}"
+
+exec python3 -m sbnd_healthcheck "$@"

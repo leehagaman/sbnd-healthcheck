@@ -1,0 +1,4 @@
+uproot<5.5
+awkward
+rich
+pyyaml

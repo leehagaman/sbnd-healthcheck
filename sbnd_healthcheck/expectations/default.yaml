@@ -1,0 +1,56 @@
+# Health-check expectations.
+#
+# Every variable / histogram / art product gets a status (EMPTY, CONSTANT, ALL_NAN, ...).
+# By default any non-OK status is a WARN. Rules below downgrade *expected* oddities to
+# INFO, with a reason, so that the remaining WARNs are the things worth looking at.
+#
+# Rule fields:
+#   match:  regex searched in "<tree>:<variable>"   (e.g. "recTree:rec.hdr.run",
+#           "sparse3d_reco_tree:..._run", "Events:recob::Hits_gaushit__Reco1",
+#           "blipana/BlipRecoAlg:chan_nhits" for histograms)
+#   allow:  statuses that are fine for matching items
+#   when:   optional {sample: data|mc, filetype: flatcaf|caf|larcv|art|ntuple}
+#   reason: shown in the report
+
+# Values treated as "unset" defaults when counting sentinel fractions.
+sentinels: [-9999, -999, -99999, -5, 9999, 99999, -1.0e+10, 4294967295, 2147483647, -2147483648, 3.4028234663852886e+38, -3.4028234663852886e+38, 9223372036854775807, 18446744073709551615, 65535]
+
+thresholds:
+  mostly_nan: 0.5          # MOSTLY_NAN if more than this fraction of values are NaN
+  mostly_sentinel: 0.95    # MOSTLY_SENTINEL if more than this fraction are sentinel values
+  max_empty_file_fraction: 0.10     # SAM: more than this fraction of 0-event files -> WARN (else INFO)
+  likely_empty_bytes_per_event: 40   # art: payload/event below this -> LIKELY_EMPTY (fallback)
+  likely_empty_vs_absent: 1.15       # art: payload/event <= this x (median never-present product) -> LIKELY_EMPTY
+
+# art process names that differ per file but mean the same thing (regex -> replacement)
+process_aliases:
+  '^DAQEVB\d+(P\d+)?$': 'DAQEVB*'
+
+# Trees not scanned variable-by-variable (key/value bookkeeping trees).
+skip_trees:
+  - '^env/'
+  - '^metadata/'
+
+# Leaves not scanned (regex on the branch path).
+skip_leaves:
+  - '\.\.totarraysize$'     # flatCAF bookkeeping, duplicates ..length
+
+# Extra rule files (globs relative to this file). baselines/ holds rules accepted from
+# reviewed samples via `sbnd-healthcheck <def> --write-baseline expectations/baselines/<name>.yaml`.
+include:
+  - 'baselines/*.yaml'
+
+expected:
+  - match: '(^|[:./])(_?run|_?subrun|hdr\.(run|subrun|ismc|isblind|det|fno|ngenevt|first_in_file|first_in_subrun|pot)|_producer|_meta\.[^:]*|rangeSetID)$'
+    allow: [CONSTANT]
+    reason: run/file-level bookkeeping, constant within a run
+
+  - match: '(?i)(truth|\.mc\.|true|mcst|masked_true|pcluster|_sed\b|sed_|G4ID|g4id|genie|nu_pdg|mcpart|mctruth)'
+    allow: [EMPTY, NO_ENTRIES, ALL_NAN, ALL_SENTINEL, CONSTANT, MOSTLY_NAN, MOSTLY_SENTINEL, EMPTY_HIST]
+    when: {sample: data}
+    reason: truth information is absent in data
+
+  - match: '^Events:artdaq::Fragments_daq_'
+    allow: [NOT_PRESENT]
+    when: {filetype: art}
+    reason: DAQ fragment types this event builder did not produce (empty placeholders)
