@@ -23,7 +23,7 @@ class Check:
 
 # ---------------------------------------------------------------- statuses
 # Leaf (variable) statuses, most to least severe.
-LEAF_STATUSES = ["NO_ENTRIES", "EMPTY", "ALL_NAN", "ALL_SENTINEL", "CONSTANT",
+LEAF_STATUSES = ["MISSING", "NO_ENTRIES", "EMPTY", "ALL_NAN", "ALL_SENTINEL", "CONSTANT",
                  "MOSTLY_NAN", "MOSTLY_SENTINEL", "UNREADABLE", "OK"]
 # Art-product statuses.
 PRODUCT_STATUSES = ["NOT_PRESENT", "PARTIAL", "LIKELY_EMPTY", "OK"]
@@ -51,6 +51,16 @@ class Expectations:
         self.max_empty_file_fraction = float(cfg.get("thresholds", {}).get("max_empty_file_fraction", 0.1))
         self.likely_empty_factor = float(cfg.get("thresholds", {}).get("likely_empty_vs_absent", 1.15))
         self.process_aliases = [(re.compile(k), v) for k, v in (cfg.get("process_aliases") or {}).items()]
+        self.references_dir = os.path.join(os.path.dirname(path), cfg.get("references_dir", "references"))
+        # known_issues: understood problems we still want to see. Matching flagged items stay
+        # WEIRD but are reported together under the label instead of in the flagged list.
+        self.known = []
+        for k in cfg.get("known_issues", []) or []:
+            when = k.get("when", {}) or {}
+            self.known.append({"label": k["label"], "match": re.compile(k["match"]),
+                               "statuses": set(k.get("statuses", [])),   # empty = any non-OK status
+                               "sample": when.get("sample"), "filetype": when.get("filetype"),
+                               "note": k.get("note", "")})
         self.stream = None          # set by the caller once SAM metadata is known
         self.rules = []
         self.sources = [path]
@@ -96,6 +106,20 @@ class Expectations:
             if status in r["allow"] and r["match"].search(item_id):
                 return "INFO", r["reason"]
         return sev, ""
+
+
+def known_issue(exp, item_id, status, sample, filetype):
+    """-> label of the first known_issues rule matching this flagged item, or None."""
+    for k in exp.known:
+        if k["sample"] and k["sample"] != sample:
+            continue
+        if k["filetype"] and k["filetype"] != filetype:
+            continue
+        if k["statuses"] and status not in k["statuses"]:
+            continue
+        if k["match"].search(item_id):
+            return k["label"]
+    return None
 
 
 def default_expectations_path():

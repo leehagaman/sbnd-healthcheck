@@ -68,6 +68,24 @@ rules that mark *expected* oddities as INFO instead of WARN (for example, truth
 branches are empty in data). Adding rules there, or in a copy passed with `--expectations`,
 is how WEIRD becomes GOOD for a known-healthy sample.
 
+### Missing branches (reference snapshots)
+
+`expectations/references/<filetype>.json` lists every variable, tree, histogram and art product
+seen in a reference sample. Each run compares against the snapshot for its file type:
+- a branch in the reference that is in none of the inspected files is **MISSING**, which makes the run WEIRD;
+- branches not in the reference are reported as information ("new").
+
+The current references are the five gen1 Post1e20 offbeam+light definitions (2026-10-14).
+To change a reference, re-run on another sample with `--save-reference`. A removal that is understood
+and fine can be accepted with `--write-baseline`, like any other flagged row.
+
+### Known issues
+
+`known_issues:` in `default.yaml` names problems that are understood but that we still want to see,
+e.g. `SPINE output (rec.dlp) missing or empty`. Matching flagged items, whether missing or
+empty/NaN/etc., keep the verdict WEIRD but are grouped under their label in a "Known issues"
+section, not in the flagged list. `--write-baseline` does not absorb them.
+
 ### Accepting a reviewed sample as a baseline
 
 Once you've looked at a run and decided the flagged items are fine for that kind of sample:
@@ -95,3 +113,36 @@ Current baselines:
   checked on a random 5000-file sample.
 - dCache `UNAVAILABLE` (pool offline) is reported separately from NEARLINE (on tape).
 
+
+## Daily automatic checks (`batch` + cron)
+
+```bash
+sbnd-healthcheck batch --dry-run          # what would be checked now
+sbnd-healthcheck batch --latest 3         # check the 3 newest checkable definitions
+HC_MAILTO= cron/daily.sh --latest 3       # same, as cron would run it, printing instead of mailing
+```
+
+`batch` lists the SAM definitions created by `sbndpro` in the last 14 days (`--user`,
+`--lookback-days`). It keeps the ones whose names end in a checkable file type
+(`_{reco1,larcvreco1,larcv,histreco2,caf,flatcaf}_sbnd`), and checks:
+- definitions it has never checked, and
+- definitions whose file count has grown by 25% since they were last checked (production still running).
+
+It checks at most `--max-checks` (10) per run, newest first; the rest wait for the next run.
+
+Each check runs in a subprocess with a timeout. State, logs and summaries are in
+`/exp/sbnd/data/users/$USER/temp_healthcheck_files/batch/`, and reports in `.../reports/`.
+Copied ROOT files older than `--clean-days` (3) are deleted at the start of each run.
+
+`cron/daily.sh` runs the batch and mails the summary to a Slack channel (`HC_MAILTO`;
+currently `#sbnd_health_check_tests`, with the `#sbnd_ci_validation` address noted in the script).
+The mail is sent from `$USER@fnal.gov` (`HC_MAILFROM`): mail from the machine's own address
+(`user@sbndgpvmNN.fnal.gov`) is silently dropped before it reaches Slack.
+If the batch run crashes, it mails the log instead.
+
+The mail has a PDF attached: a summary page, then one page per checked definition, drawn like
+the terminal output. `batch --pages-dir` writes the pages as SVG inside the container, and
+`daily.sh` converts each one to PDF on the host (`rsvg-convert`) and joins them (`pdfunite`).
+
+For testing, `cron/daily.sh --latest 3 --recheck` re-checks the 3 newest definitions and posts the results.
+See `cron/crontab.example` for the one-time setup (`kcroninit`, then `crontab -e`).

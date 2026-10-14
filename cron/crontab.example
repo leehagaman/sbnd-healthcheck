@@ -1,0 +1,15 @@
+# Daily sbnd-healthcheck batch run.
+#
+# One-time setup on the GPVM that will run it (crontabs are per-node):
+#   1. kcroninit            # EL9: creates a cron Kerberos keytab; cron jobs then get tickets
+#                           # automatically (no `kcron` prefix needed). Prompts for your password.
+#   2. crontab -e           # and paste the lines below (adjust the path)
+#   3. crontab -l           # to check
+#
+# The daily summary is mailed by daily.sh to a Slack channel (HC_MAILTO in daily.sh;
+# currently #sbnd_health_check_tests). MAILTO below only catches anything daily.sh itself prints,
+# which it normally doesn't, so mail from cron directly means something is badly wrong.
+MAILTO=leehagaman@nevis.columbia.edu
+
+# every day at 06:15
+15 6 * * *  /exp/sbnd/app/users/lhagaman/sbn_validation/sbnd-healthcheck/cron/daily.sh

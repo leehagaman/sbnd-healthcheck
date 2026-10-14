@@ -18,9 +18,9 @@ from rich.table import Table
 from rich.text import Text
 from rich.tree import Tree
 
-from . import rootscan, sam
+from . import reference, rootscan, sam
 from .checks import (Check, Expectations, default_expectations_path, describe_stats,
-                     empty_stats, leaf_status, merge_stats, worst)
+                     empty_stats, known_issue, leaf_status, merge_stats, worst)
 
 console = Console(record=True, highlight=False)
 
@@ -424,11 +424,50 @@ def collapse(items, exp, sample, min_size=3):
     return rows
 
 
-def stage_summary(args, items, exp, sample, all_checks):
+def compare_reference(items, results, exp, sample):
+    """Branches present in the reference snapshot for this file type but in none of the
+    inspected files. -> (missing rows grouped by prefix, per-filetype info for the report)."""
+    rows, info = [], {}
+    for ft in sorted({r["type"] for r in results}):
+        ref = reference.load(exp.references_dir, ft)
+        if ref is None:
+            info[ft] = {"status": "no reference"}
+            continue
+        if ref.get("schema_version") != reference.SCHEMA_VERSION:
+            info[ft] = {"status": "reference made with an older tool version; re-save it",
+                        "definition": ref.get("definition")}
+            continue
+        ids = reference.ids_for(items, results, ft)
+        missing = sorted(set(ref["ids"]) - ids)
+        added = sorted(ids - set(ref["ids"]))
+        info[ft] = {"status": "compared", "definition": ref["definition"], "software": ref.get("software"),
+                    "n_ref": len(ref["ids"]), "n_new": len(ids), "missing": missing, "added": added}
+        # judge each missing id (baselines may accept a removal), then group by prefix
+        groups = defaultdict(list)
+        for mid in missing:
+            sev, reason = exp.judge(mid, "MISSING", sample, ft)
+            if sev != "WARN":
+                continue
+            label = known_issue(exp, mid, "MISSING", sample, ft)
+            groups[(reference.prefix_of(mid), label)].append(mid)
+        for (pre, label), mids in sorted(groups.items()):
+            tree = pre.split(":")[0]
+            short = [m.split(":", 1)[1] if ":" in m else m for m in mids]
+            rows.append({"kind": "missing", "ftype": ft, "tree": tree, "id": mids[0] if len(mids) == 1 else pre,
+                         "ids": mids, "name": short[0] if len(mids) == 1 else pre.split(":", 1)[-1] + ".*",
+                         "group": pre.split(":", 1)[-1] if ":" in pre else pre, "status": "MISSING",
+                         "severity": "WARN", "reason": "", "known_issue": label,
+                         "desc": f"{len(mids)} in reference {ref['definition'][:60]}, in none of the "
+                                 f"inspected files: " + ", ".join(x.split(".")[-1] for x in short[:6])
+                                 + (" ..." if len(short) > 6 else "")})
+    return rows, info
+
+
+def stage_summary(args, items, exp, sample, all_checks, missing_rows=(), ref_info=None):
     stage(5, "Variable health")
     if not items:
         console.print("  [dim]nothing to summarize[/]")
-        return {}
+        return {}, [], {}
     collections = collapse(items, exp, sample)
     groups = defaultdict(list)
     for it in items.values():
@@ -453,9 +492,35 @@ def stage_summary(args, items, exp, sample, all_checks):
                     ", ".join(f"{n} {s}" for s, n in brk.most_common()))
     console.print(tab)
 
-    n_flag_items = sum(1 for i in items.values() if i["severity"] in ("WARN", "FAIL"))
+    # Known issues: understood problems, still WEIRD, reported together under their label.
+    for it in list(items.values()) + list(collections.values()):
+        if it["severity"] in ("WARN", "FAIL"):
+            it["known_issue"] = known_issue(exp, it["id"], it["status"], sample, it["ftype"])
+    known = defaultdict(list)
+    for it in items.values():
+        if it.get("known_issue"):
+            known[it["known_issue"]].append(it["id"])
+    for r in missing_rows:
+        if r.get("known_issue"):
+            known[r["known_issue"]].extend(r["ids"])
+
+    if ref_info:
+        stage_reference_report(ref_info, missing_rows, all_checks)
+    if known:
+        kt = Table(box=box.SIMPLE_HEAD, header_style="bold", title="Known issues (understood, still flagged)",
+                   title_justify="left", title_style="bold magenta")
+        kt.add_column("issue", style="magenta")
+        kt.add_column("items", justify="right")
+        kt.add_column("examples", overflow="fold", style="dim")
+        for label, ids in known.items():
+            kt.add_row(label, str(len(ids)), ", ".join(x.split(":", 1)[-1] for x in ids[:4]))
+            all_checks.append(Check("WARN", "known." + label, f"Known issue: {label} ({len(ids)} items)"))
+        console.print(kt)
+
+    n_flag_items = sum(1 for i in items.values() if i["severity"] in ("WARN", "FAIL")
+                       and not i.get("known_issue"))
     rows = [i for i in items.values() if not i.get("covered_by")] + list(collections.values())
-    flagged = sorted((i for i in rows if i["severity"] in ("WARN", "FAIL")),
+    flagged = sorted((i for i in rows if i["severity"] in ("WARN", "FAIL") and not i.get("known_issue")),
                      key=lambda i: (i["ftype"], i["group"], i["kind"] != "collection",
                                     i["status"], i["name"]))
     shown = flagged if args.max_flagged <= 0 else flagged[:args.max_flagged]
@@ -492,8 +557,45 @@ def stage_summary(args, items, exp, sample, all_checks):
 
     lvl = "WARN" if flagged else "PASS"
     all_checks.append(Check(lvl, "vars.flagged",
-                            f"{n_flag_items} of {len(items)} items flagged ({len(flagged)} rows)"))
-    return collections, flagged
+                            f"{n_flag_items} of {len(items)} items flagged ({len(flagged)} rows)"
+                            + (", not counting known issues" if known else "")))
+    flagged_missing = [r for r in missing_rows if not r.get("known_issue")]
+    return collections, flagged + flagged_missing, dict(known)
+
+
+def stage_reference_report(ref_info, missing_rows, all_checks):
+    """Print the 'missing vs reference' section and add its checks."""
+    for ft, inf in ref_info.items():
+        if inf["status"] != "compared":
+            c = Check("INFO", "ref." + ft, f"{ft}: {inf['status']} (no missing-branch check)")
+            all_checks.append(c)
+            show_check(c)
+            continue
+        rows = [r for r in missing_rows if r["ftype"] == ft and not r.get("known_issue")]
+        n_miss = sum(len(r["ids"]) for r in rows)
+        ref = f"reference {inf['definition']} ({inf.get('software')})"
+        if n_miss:
+            c = Check("WARN", "ref.missing." + ft, f"{ft}: {n_miss} branches missing vs {ref}")
+        else:
+            c = Check("PASS", "ref.missing." + ft, f"{ft}: no branches missing vs {ref}"
+                      + (" (apart from known issues)" if any(r["ftype"] == ft for r in missing_rows) else ""))
+        all_checks.append(c)
+        show_check(c)
+        if inf["added"]:
+            all_checks.append(Check("INFO", "ref.added." + ft,
+                                    f"{ft}: {len(inf['added'])} branches not in the reference (new)"))
+            console.print(f"  {ICON['INFO']} {ft}: {len(inf['added'])} branches not in the reference (new)")
+        if rows:
+            mt = Table(box=box.SIMPLE_HEAD, header_style="bold", title=f"Missing vs reference ({ft})",
+                       title_justify="left", title_style="bold yellow")
+            mt.add_column("group", style="dim")
+            mt.add_column("missing", justify="right", style="yellow")
+            mt.add_column("branches", overflow="fold")
+            for r in rows:
+                mt.add_row(r["group"], str(len(r["ids"])),
+                           ", ".join(x.split(":", 1)[-1] for x in r["ids"][:8])
+                           + (f" ... (+{len(r['ids']) - 8})" if len(r["ids"]) > 8 else ""))
+            console.print(mt)
 
 
 def write_baseline(path, flagged, defname, sample, stream):
@@ -512,6 +614,16 @@ def write_baseline(path, flagged, defname, sample, stream):
         when = {"sample": sample, "filetype": it["ftype"]}
         if stream:
             when["stream"] = re.escape(stream)
+        if it["kind"] == "missing":
+            for mid in it["ids"]:
+                k = ("^" + re.escape(mid) + "$", json.dumps(when, sort_keys=True))
+                if k not in index:
+                    r = {"match": k[0], "allow": ["MISSING"], "when": when,
+                         "reason": f"accepted removal, seen in {defname} ({datetime.date.today()}, {who})"}
+                    rules.append(r)
+                    index[k] = r
+                    added += 1
+            continue
         if it["kind"] == "collection":
             match = "^" + re.escape(it["id"]) + r"(\.|$)"
             allow = {it["status"], "EMPTY", *it["member_statuses"]}
@@ -570,6 +682,10 @@ def parse_args(argv):
     p.add_argument("--meta-limit", type=int, default=5000,
                    help="max files for metadata/locality checks (default 5000)")
     p.add_argument("--report-dir", default=None, help="default: <cache-dir>/reports")
+    p.add_argument("--report-stem", default=None, help=argparse.SUPPRESS)  # set by `batch`
+    p.add_argument("--save-reference", action="store_true",
+                   help="save this run's full list of branches as the reference for its file type "
+                        "(expectations/references/<filetype>.json); later runs report branches missing from it")
     p.add_argument("--write-baseline", metavar="YAML", default=None,
                    help="after reviewing a run: append every flagged row as an expected-oddity rule "
                         "(scoped to this sample type, file type and SAM data_stream) to this YAML. "
@@ -595,6 +711,7 @@ def main(argv=None):
     samc = sam.Sam()
     files, meta_files, mds, summary = stage_sam(args, samc, exp, all_checks)
     results, items, collections, flagged = [], {}, {}, []
+    missing_rows, ref_info, known = [], {}, {}
     sample = "unknown"
     if files:
         ftypes = {md.get("file_type") for md in mds.values()}
@@ -610,7 +727,14 @@ def main(argv=None):
             if paths:
                 results = stage_inspect(args, paths, mds, exp, sample, all_checks)
                 items = aggregate(results, exp, sample)
-                collections, flagged = stage_summary(args, items, exp, sample, all_checks)
+                missing_rows, ref_info = compare_reference(items, results, exp, sample)
+                collections, flagged, known = stage_summary(args, items, exp, sample, all_checks,
+                                                            missing_rows, ref_info)
+                if args.save_reference:
+                    for ft in sorted({r["type"] for r in results}):
+                        p = reference.save(exp.references_dir, ft,
+                                           reference.ids_for(items, results, ft), args.defname, summary)
+                        console.print(f"  [blue]Saved {ft} reference ({args.defname}) to {p}[/]")
                 if args.write_baseline:
                     added, total = write_baseline(args.write_baseline, flagged, args.defname,
                                                   sample, exp.stream)
@@ -636,7 +760,8 @@ def main(argv=None):
     rdir = args.report_dir or os.path.join(args.cache_dir, "reports")
     try:
         os.makedirs(rdir, exist_ok=True)
-        stem = os.path.join(rdir, f"{args.defname}_{started:%Y%m%d_%H%M%S}")
+        stem = args.report_stem or os.path.join(rdir, f"{args.defname}_{started:%Y%m%d_%H%M%S}")
+        os.makedirs(os.path.dirname(stem), exist_ok=True)
         report = {
             "definition": args.defname, "started": started.isoformat(), "verdict": v,
             "args": vars(args), "sam_summary": summary, "sample": sample,
@@ -646,11 +771,14 @@ def main(argv=None):
                       {"checks": [c.to_dict() for c in r["checks"]]} for r in results],
             "items": {iid: {k: it.get(k) for k in ("kind", "ftype", "tree", "group", "name", "status",
                                                    "severity", "reason", "desc", "nfiles",
-                                                   "covered_by")} |
+                                                   "covered_by", "id", "known_issue")} |
                       {"stats": {k: (None if isinstance(x, float) and x in (float("inf"), float("-inf"))
                                      else x) for k, x in it["stats"].items()}}
                       for iid, it in items.items()},
             "collections": collections,
+            "reference": ref_info,
+            "missing_rows": missing_rows,
+            "known_issues": known,
         }
         with open(stem + ".json", "w") as f:
             json.dump(report, f, indent=1, default=str)
