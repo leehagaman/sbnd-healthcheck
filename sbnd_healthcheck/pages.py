@@ -10,7 +10,16 @@ from rich import box
 from rich.console import Console, Group
 from rich.panel import Panel
 from rich.table import Table
-from rich.terminal_theme import MONOKAI
+from rich.terminal_theme import MONOKAI, TerminalTheme
+
+# Light theme for the summary page, so it stands apart from the dark per-definition pages.
+# Darker variants of the usual ANSI colours, to stay readable on white.
+LIGHT = TerminalTheme(
+    (255, 255, 255), (30, 30, 30),
+    [(0, 0, 0), (190, 30, 30), (25, 130, 45), (170, 110, 0),
+     (35, 85, 200), (150, 45, 150), (0, 125, 145), (120, 120, 120)],
+    [(90, 90, 90), (220, 50, 50), (40, 160, 60), (200, 140, 0),
+     (60, 110, 230), (180, 70, 180), (0, 150, 170), (60, 60, 60)])
 from rich.text import Text
 
 WIDTH = 150
@@ -19,8 +28,9 @@ MAX_GROUPS = 40
 
 ICON = {"PASS": "[green]✔[/]", "INFO": "[blue]ℹ[/]", "WARN": "[yellow]⚠[/]", "FAIL": "[bold red]✘[/]"}
 LEVEL_STYLE = {"PASS": "green", "INFO": "blue", "WARN": "yellow", "FAIL": "bold red"}
-VERDICT_STYLE = {"GOOD": "bold white on green", "WEIRD": "bold black on yellow",
-                 "BROKEN": "bold white on red", "ERROR": "bold white on magenta"}
+# fixed colours (not ANSI names) so the badges look the same on the light and dark pages
+VERDICT_STYLE = {"GOOD": "bold #000000 on #2e9e44", "WEIRD": "bold #000000 on #f2c037",
+                 "BROKEN": "bold #ffffff on #d63a3a", "ERROR": "bold #ffffff on #a040a0"}
 
 
 def _plain_svg_format():
@@ -58,6 +68,30 @@ def _rule(c, title):
     c.rule(f"[bold cyan]{title}", align="left", style="cyan")
 
 
+def reference_text(rep):
+    """One line per file type: which reference set/definition this report was compared to."""
+    out = []
+    for ft, inf in ((rep or {}).get("reference") or {}).items():
+        if inf.get("definition"):
+            line = (f"Reference ({ft}): set '{inf['set']}': {inf['definition']} "
+                    f"({inf.get('ref_sample')}, {inf.get('software')})")
+            if inf["status"] != "compared":
+                line += f" [{inf['status']}]"
+            for n in inf.get("notes", []):
+                line += f"  NOTE: {n}"
+        else:
+            line = f"Reference ({ft}): none ({inf['status']})"
+        out.append(line)
+    return out
+
+
+def _load_report(rec):
+    if rec.get("report_json") and os.path.exists(rec["report_json"]):
+        with open(rec["report_json"]) as f:
+            return json.load(f)
+    return None
+
+
 def summary_page(results, info, args):
     c = _console()
     cnt = Counter(r["verdict"] for r in results.values())
@@ -71,14 +105,19 @@ def summary_page(results, info, args):
     _rule(c, "Checked definitions")
     t = Table(box=box.SIMPLE_HEAD, header_style="bold")
     for col, j in (("verdict", "center"), ("definition", "left"), ("why", "left"), ("files", "right"),
-                   ("flagged rows", "right"), ("time", "right")):
+                   ("flagged rows", "right"), ("missing", "right"), ("reference", "left"), ("time", "right")):
         t.add_column(col, justify=j, overflow="fold")
     order = {"BROKEN": 0, "ERROR": 1, "WEIRD": 2, "GOOD": 3}
     for name, r in sorted(results.items(), key=lambda kv: order.get(kv[1]["verdict"], 9)):
         flagged = next((p for p in r.get("problems", []) if "items flagged" in p), "")
         rows = flagged.split("(")[-1].split(" rows")[0] if "rows" in flagged else "-"
+        rep = _load_report(r) or {}
+        refs = [inf for inf in (rep.get("reference") or {}).values()]
+        ref = ", ".join(sorted({inf.get("set", "none") + (" (!)" if inf.get("notes") else "") for inf in refs})) or "-"
+        nmiss = sum(len(m["ids"]) for m in rep.get("missing_rows", []) if not m.get("known_issue"))
         t.add_row(Text(f" {r['verdict']} ", style=VERDICT_STYLE.get(r["verdict"], "")), name,
-                  r["reason"], str(r.get("nfiles", "-")), rows, f"{r['seconds']}s")
+                  r["reason"], str(r.get("nfiles", "-")), rows,
+                  Text(str(nmiss), style="yellow" if nmiss else "dim"), ref, f"{r['seconds']}s")
     c.print(t)
     probs = [(n, r) for n, r in results.items() if r["verdict"] in ("BROKEN", "ERROR")]
     if probs:
@@ -88,6 +127,9 @@ def summary_page(results, info, args):
             for p in r.get("problems", []) or ["no report written; see log: " + r["log"]]:
                 c.print(f"  {ICON['FAIL']} {p}")
     c.print()
+    c.print("[dim]'missing' = branches in the reference but in none of the inspected files (known issues "
+            "not counted). '(!)' = the reference is a different kind of sample (data/MC or software "
+            "family), so some missing/new branches are expected from that alone.[/]")
     c.print("[dim]One page per definition follows. Full reports (HTML + JSON) and logs are listed "
             "in the email text.[/]")
     return c
@@ -96,13 +138,12 @@ def summary_page(results, info, args):
 def definition_page(name, rec):
     c = _console()
     verdict = rec["verdict"]
-    rep = None
-    if rec.get("report_json") and os.path.exists(rec["report_json"]):
-        with open(rec["report_json"]) as f:
-            rep = json.load(f)
+    rep = _load_report(rec)
     head = Text.assemble((f" {verdict} ", VERDICT_STYLE.get(verdict, "")), "  ", (name, "bold cyan"),
                          "\n", (f"{rec['reason']} · {rec.get('nfiles')} files in definition · "
                                 f"checked in {rec['seconds']}s", "dim"))
+    for line in reference_text(rep):
+        head.append("\n" + line, style="magenta" if "NOTE" in line or "none" in line else "dim")
     c.print(Panel(head, box=box.HEAVY, border_style=VERDICT_STYLE.get(verdict, "white").split()[-1],
                   expand=True))
     if rep is None:
@@ -157,7 +198,13 @@ def definition_page(name, rec):
             continue
         miss = [r for r in rep.get("missing_rows", []) if r["ftype"] == ft and not r.get("known_issue")]
         n = sum(len(r["ids"]) for r in miss)
-        _rule(c, f"Missing vs reference ({ft}: {inf['definition']}, {inf.get('software')})")
+        _rule(c, f"Compared with reference ({ft}: {inf['definition']}, {inf.get('software')})")
+        c.print(f"  {ICON['PASS']}  {inf.get('n_same', 0)} oddities same as in the reference (expected)")
+        if inf.get("n_changed"):
+            c.print(f"  {ICON['WARN']}  {inf['n_changed']} branches with a different status than in the "
+                    f"reference (flagged below, marked [reference: ...])")
+        if inf.get("n_not_in_ref"):
+            c.print(f"  {ICON['WARN']}  {inf['n_not_in_ref']} flagged branches that are not in the reference")
         if not miss:
             c.print(f"  {ICON['PASS']}  no branches missing  [dim]({len(inf.get('added', []))} new "
                     f"branches not in the reference)[/]")
@@ -237,6 +284,6 @@ def write_pages(outdir, results, info, args):
     paths = []
     for stem, title, c in pages:
         p = os.path.join(outdir, stem + ".svg")
-        _to_svg(c, p)
+        _to_svg(c, p, theme=LIGHT if stem == "00_summary" else MONOKAI)
         paths.append(p)
     return paths

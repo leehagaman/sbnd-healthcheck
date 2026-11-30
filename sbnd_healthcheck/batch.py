@@ -54,6 +54,9 @@ def parse_args(argv):
     p.add_argument("--pages-dir", default=None,
                    help="write a summary page and one page per checked definition here as SVG "
                         "(cron/daily.sh turns them into the PDF attachment)")
+    p.add_argument("--mark-seen", action="store_true",
+                   help="record everything that would be checked as seen, without checking it "
+                        "(to skip a backlog); they are still re-checked if their file count grows")
     p.add_argument("--dry-run", action="store_true", help="discover and print the plan; check nothing")
     return p.parse_args(argv)
 
@@ -146,6 +149,8 @@ def run_check(args, defname, batch_dir):
             rep = json.load(f)
         rec["problems"] = [c["message"] for c in rep["checks"]
                            if c["level"] in ("FAIL", "WARN")][:8]
+        from .pages import reference_text
+        rec["reference"] = reference_text(rep)
     return rec
 
 
@@ -167,6 +172,21 @@ def clean_cache(cache_dir, days):
 
 
 # ------------------------------------------------------------------ summary
+ORDER = {"BROKEN": 0, "ERROR": 1, "WEIRD": 2, "GOOD": 3}
+
+
+def email_text(results, subject):
+    """Minimal mail: first line is the subject, then one 'VERDICT  definition' line per
+    checked definition (worst first), so Slack search finds a definition and its verdict.
+    The details are in the attached PDF."""
+    lines = [subject]
+    for name, r in sorted(results.items(), key=lambda kv: (ORDER.get(kv[1]["verdict"], 9), kv[0])):
+        lines.append(f"{r['verdict']:<6}  {name}")
+    if not results:
+        lines.append("Nothing new to check today.")
+    return "\n".join(lines) + "\n"
+
+
 def summarize(results, plan, info, waiting, removed, args):
     cnt = {v: sum(1 for r in results.values() if r["verdict"] == v)
            for v in ("BROKEN", "WEIRD", "GOOD", "ERROR")}
@@ -186,6 +206,8 @@ def summarize(results, plan, info, waiting, removed, args):
             lines.append(f"        {r['reason']}, {r.get('nfiles')} files, {r['seconds']}s")
             for msg in r.get("problems", []):
                 lines.append(f"        - {msg}")
+            for ref in r.get("reference", []):
+                lines.append(f"        {ref}")
             lines.append(f"        report: {r.get('report_html') or '(none)'}")
             lines.append(f"        log:    {r['log']}")
             lines.append("")
@@ -221,6 +243,15 @@ def main(argv):
     plan, info = discover(args, samc, state)
     save_state(state, state_path)
 
+    if args.mark_seen:
+        now = datetime.datetime.now().isoformat(timespec="seconds")
+        for n, reason, nfiles in plan:
+            state["defs"][n] = {"verdict": "SKIPPED", "nfiles": nfiles, "last_checked": now,
+                                "reason": "marked seen (backlog skipped)"}
+        save_state(state, state_path)
+        print(f"Marked {len(plan)} definitions as seen without checking them.")
+        return 0
+
     todo, waiting = plan[:args.max_checks], [n for n, _, _ in plan[args.max_checks:]]
     if args.dry_run:
         print(f"Dry run: {info['listed']} definitions by {args.user} since {info['after']}, "
@@ -250,7 +281,7 @@ def main(argv):
     save_state(state, state_path)
     if args.summary:
         with open(args.summary, "w") as f:
-            f.write(text)
+            f.write(email_text(results, text.splitlines()[0]))
     if args.pages_dir:
         try:
             from .pages import write_pages

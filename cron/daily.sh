@@ -20,6 +20,13 @@ HC_MAILFROM="${HC_MAILFROM:-${USER}@fnal.gov}"
 OUTDIR="/exp/sbnd/data/users/${USER}/temp_healthcheck_files/batch"
 mkdir -p "$OUTDIR/runs"
 
+# One run at a time: if the previous run (e.g. a long backlog) is still going, skip this one.
+exec 9> "$OUTDIR/runs/.daily.lock"
+if ! flock -n 9; then
+    echo "daily.sh: another run is still in progress (lock $OUTDIR/runs/.daily.lock); skipping" >&2
+    exit 0
+fi
+
 stamp=$(date +%Y%m%d_%H%M%S)
 summary="$OUTDIR/runs/summary_${stamp}.txt"
 log="$OUTDIR/runs/run_${stamp}.log"
@@ -41,9 +48,12 @@ if compgen -G "$pages/*.svg" > /dev/null && command -v rsvg-convert > /dev/null;
     fi
 fi
 
+# The summary file is minimal: first line = subject, then "VERDICT  definition" lines.
+# The full text summary is in the run log; the details are in the attached PDF.
 if [[ -s "$summary" ]]; then
     subject=$(head -1 "$summary")
-    body="$summary"
+    body=$(mktemp)
+    tail -n +2 "$summary" > "$body"
 else
     # The batch run died before writing a summary: send the log instead.
     subject="[sbnd-healthcheck] $(date +%F): ERROR, batch run failed (exit $rc) on $(hostname -s)"
@@ -52,11 +62,11 @@ fi
 [[ $rc -ne 0 && -s "$summary" ]] && subject="$subject (exit $rc)"
 
 if [[ -n "$HC_MAILTO" ]]; then
-    { cat "$body"; echo; echo "-- sent by $HC_DIR/cron/daily.sh on $(hostname -s); full log: $log"; } \
-        | mail -r "$HC_MAILFROM" "${attach[@]}" -s "$subject" $HC_MAILTO
+    mail -r "$HC_MAILFROM" "${attach[@]}" -s "$subject" $HC_MAILTO < "$body"
 else
-    cat "$body"
+    echo "$subject"; cat "$body"
 fi
+[[ "$body" == /tmp/* ]] && rm -f "$body"
 
 # keep the last 60 days of run logs/summaries/PDFs
 find "$OUTDIR/runs" -mindepth 1 -mtime +60 -delete 2>/dev/null

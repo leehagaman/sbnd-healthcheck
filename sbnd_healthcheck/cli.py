@@ -20,7 +20,7 @@ from rich.tree import Tree
 
 from . import reference, rootscan, sam
 from .checks import (Check, Expectations, default_expectations_path, describe_stats,
-                     empty_stats, known_issue, leaf_status, merge_stats, worst)
+                     empty_stats, known_issue, leaf_status, merge_stats, reference_set, worst)
 
 console = Console(record=True, highlight=False)
 
@@ -100,7 +100,8 @@ def stage_sam(args, samc, exp, all_checks):
     tab.add_row("Stream", s["stream"])
     console.print(tab)
 
-    checks = sam.metadata_checks(args.defname, files, meta_files, mds, exp.max_empty_file_fraction)
+    checks = sam.metadata_checks(args.defname, files, meta_files, mds, exp.max_empty_file_fraction,
+                                 exp.small_file_ratio, exp.max_small_file_fraction)
     for c in checks:
         show_check(c)
     all_checks.extend(checks)
@@ -424,24 +425,88 @@ def collapse(items, exp, sample, min_size=3):
     return rows
 
 
-def compare_reference(items, results, exp, sample):
-    """Branches present in the reference snapshot for this file type but in none of the
-    inspected files. -> (missing rows grouped by prefix, per-filetype info for the report)."""
+def _vtuple(v):
+    """'v10_14_02_04' -> (10, 14, 2, 4) for ordering versions."""
+    return tuple(int(x) for x in re.findall(r"\d+", v or ""))
+
+
+def _first(v):
+    return (v or "").split(",")[0].strip() or None
+
+
+def _nan_frac(it):
+    s = it.get("stats") or {}
+    return s.get("nan", 0) / s["values"] if s.get("values") else 0.0
+
+
+def compare_reference(items, results, exp, sample, summary, set_name=None):
+    """Compare with the reference snapshot for each file type:
+      - a flagged branch with the same status as in the reference is expected ("same as reference");
+      - a flagged branch that was OK there, or had another status, stays flagged and says so;
+      - branches in the reference but in none of the inspected files are MISSING.
+    -> (missing rows grouped by prefix, per-filetype info for the report)."""
     rows, info = [], {}
+    version, stream = _first((summary or {}).get("software")), _first((summary or {}).get("stream"))
+    rset = reference_set(exp, sample, version, stream, set_name)
     for ft in sorted({r["type"] for r in results}):
-        ref = reference.load(exp.references_dir, ft)
+        if rset is None:
+            info[ft] = {"status": f"no reference set matches this sample ({sample}, {version})"}
+            continue
+        base = {"set": rset["name"], "set_description": rset["description"]}
+        ref = reference.load(rset["dir"], ft)
         if ref is None:
-            info[ft] = {"status": "no reference"}
+            info[ft] = base | {"status": f"reference set '{rset['name']}' has no {ft} snapshot"}
             continue
+        base |= {"definition": ref["definition"], "software": ref.get("software"),
+                 "ref_sample": ref.get("sample"), "ref_stream": ref.get("stream"), "created": ref.get("created")}
         if ref.get("schema_version") != reference.SCHEMA_VERSION:
-            info[ft] = {"status": "reference made with an older tool version; re-save it",
-                        "definition": ref.get("definition")}
+            info[ft] = base | {"status": "reference made with an older tool version; re-save it"}
             continue
+        notes = []
+        if ref.get("sample") and sample and ref["sample"] != sample:
+            notes.append(f"reference is {ref['sample']}, this sample is {sample}")
+        rv = _first(ref.get("software"))
+        if rv and version and rv[:6] != version[:6]:
+            notes.append(f"reference is {rv}, this sample is {version}")
+        elif rv and version and _vtuple(version) < _vtuple(rv):
+            notes.append(f"this sample ({version}) is older than the reference ({rv}): branches added "
+                         f"since then show as missing")
         ids = reference.ids_for(items, results, ft)
-        missing = sorted(set(ref["ids"]) - ids)
-        added = sorted(ids - set(ref["ids"]))
-        info[ft] = {"status": "compared", "definition": ref["definition"], "software": ref.get("software"),
-                    "n_ref": len(ref["ids"]), "n_new": len(ids), "missing": missing, "added": added}
+        ref_ids, ref_st = set(ref["ids"]), ref.get("statuses", {})
+        missing = sorted(ref_ids - ids)
+        added = sorted(ids - ref_ids)
+        n_same = n_changed = n_unknown = 0
+        for it in items.values():
+            if it["ftype"] != ft or it["status"] == "OK" or it["severity"] not in ("WARN", "FAIL"):
+                continue
+            if it["id"] not in ref_ids:
+                it["desc"] += "  [not in reference]"
+                n_unknown += 1
+                continue
+            rs = ref_st.get(it["id"], "OK")
+            mf = ref.get("mode_fracs", {}).get(it["id"])
+            if rs == it["status"]:
+                it["severity"], it["reason"], it["ref_accepted"] = "INFO", f"same as reference ({rset['name']})", True
+                n_same += 1
+            elif (rs == "OK" and mf is not None and mf >= exp.ref_mode_frac
+                  and it["status"] in ("CONSTANT", "ALL_SENTINEL", "MOSTLY_SENTINEL")):
+                # e.g. npizero is 0 in 97% of reference events: all-0 in a 5-file sample is no surprise
+                it["severity"], it["ref_accepted"] = "INFO", True
+                it["reason"] = f"{100*mf:.0f}% one value in the reference ({rset['name']})"
+                n_same += 1
+            elif {rs, it["status"]} == {"MOSTLY_NAN", "CONSTANT"} and _nan_frac(it) > exp.mostly_nan:
+                # e.g. fake_reco.wgt is 98% NaN: whether the few finite values in 5 files
+                # happen to be equal (CONSTANT) or not (MOSTLY_NAN) is sampling noise
+                it["severity"], it["ref_accepted"] = "INFO", True
+                it["reason"] = f"mostly NaN, as in the reference ({rset['name']})"
+                n_same += 1
+            else:
+                it["desc"] += f"  [reference: {rs}]"
+                it["ref_status"] = rs
+                n_changed += 1
+        info[ft] = base | {"status": "compared", "notes": notes, "n_ref": len(ref["ids"]), "n_new": len(ids),
+                           "missing": missing, "added": added, "n_same": n_same, "n_changed": n_changed,
+                           "n_not_in_ref": n_unknown}
         # judge each missing id (baselines may accept a removal), then group by prefix
         groups = defaultdict(list)
         for mid in missing:
@@ -494,8 +559,10 @@ def stage_summary(args, items, exp, sample, all_checks, missing_rows=(), ref_inf
 
     # Known issues: understood problems, still WEIRD, reported together under their label.
     for it in list(items.values()) + list(collections.values()):
-        if it["severity"] in ("WARN", "FAIL"):
+        if it["severity"] in ("WARN", "FAIL") or it.get("ref_accepted"):
             it["known_issue"] = known_issue(exp, it["id"], it["status"], sample, it["ftype"])
+            if it["known_issue"]:
+                it["severity"] = "WARN"     # still noticed, even if the reference looks the same
     known = defaultdict(list)
     for it in items.values():
         if it.get("known_issue"):
@@ -566,14 +633,23 @@ def stage_summary(args, items, exp, sample, all_checks, missing_rows=(), ref_inf
 def stage_reference_report(ref_info, missing_rows, all_checks):
     """Print the 'missing vs reference' section and add its checks."""
     for ft, inf in ref_info.items():
+        if inf.get("definition"):
+            console.print(f"  [bold]Reference for {ft}:[/] set '{inf['set']}': {inf['definition']} "
+                          f"[dim]({inf.get('ref_sample')}, {inf.get('ref_stream')}, {inf.get('software')}; "
+                          f"saved {inf.get('created')})[/]")
         if inf["status"] != "compared":
             c = Check("INFO", "ref." + ft, f"{ft}: {inf['status']} (no missing-branch check)")
             all_checks.append(c)
             show_check(c)
             continue
+        for note in inf.get("notes", []):
+            c = Check("INFO", "ref.mismatch." + ft, f"{ft}: {note}, so expect missing/new branches "
+                                                    f"from that alone")
+            all_checks.append(c)
+            show_check(c)
         rows = [r for r in missing_rows if r["ftype"] == ft and not r.get("known_issue")]
         n_miss = sum(len(r["ids"]) for r in rows)
-        ref = f"reference {inf['definition']} ({inf.get('software')})"
+        ref = f"reference set '{inf['set']}' ({inf['definition']}, {inf.get('software')})"
         if n_miss:
             c = Check("WARN", "ref.missing." + ft, f"{ft}: {n_miss} branches missing vs {ref}")
         else:
@@ -581,6 +657,15 @@ def stage_reference_report(ref_info, missing_rows, all_checks):
                       + (" (apart from known issues)" if any(r["ftype"] == ft for r in missing_rows) else ""))
         all_checks.append(c)
         show_check(c)
+        c = Check("PASS", "ref.same." + ft, f"{ft}: {inf['n_same']} oddities are the same as in the "
+                                            f"reference (expected)")
+        all_checks.append(c)
+        show_check(c)
+        if inf["n_changed"]:
+            c = Check("WARN", "ref.changed." + ft, f"{ft}: {inf['n_changed']} branches have a different "
+                                                   f"status than in the reference")
+            all_checks.append(c)
+            show_check(c)
         if inf["added"]:
             all_checks.append(Check("INFO", "ref.added." + ft,
                                     f"{ft}: {len(inf['added'])} branches not in the reference (new)"))
@@ -598,55 +683,6 @@ def stage_reference_report(ref_info, missing_rows, all_checks):
             console.print(mt)
 
 
-def write_baseline(path, flagged, defname, sample, stream):
-    """Append one exact-match expectation rule per flagged row to a YAML file
-    (merging with rules already there), so these oddities count as expected
-    in future runs on the same kind of sample."""
-    import yaml
-    rules = []
-    if os.path.exists(path):
-        with open(path) as f:
-            rules = (yaml.safe_load(f) or {}).get("expected", []) or []
-    index = {(r["match"], json.dumps(r.get("when", {}), sort_keys=True)): r for r in rules}
-    who = os.environ.get("USER", "")
-    added = 0
-    for it in flagged:
-        when = {"sample": sample, "filetype": it["ftype"]}
-        if stream:
-            when["stream"] = re.escape(stream)
-        if it["kind"] == "missing":
-            for mid in it["ids"]:
-                k = ("^" + re.escape(mid) + "$", json.dumps(when, sort_keys=True))
-                if k not in index:
-                    r = {"match": k[0], "allow": ["MISSING"], "when": when,
-                         "reason": f"accepted removal, seen in {defname} ({datetime.date.today()}, {who})"}
-                    rules.append(r)
-                    index[k] = r
-                    added += 1
-            continue
-        if it["kind"] == "collection":
-            match = "^" + re.escape(it["id"]) + r"(\.|$)"
-            allow = {it["status"], "EMPTY", *it["member_statuses"]}
-        else:
-            match = "^" + re.escape(it["id"]) + "$"
-            allow = {it["status"]}
-        k = (match, json.dumps(when, sort_keys=True))
-        if k in index:
-            index[k]["allow"] = sorted(set(index[k]["allow"]) | allow)
-            continue
-        r = {"match": match, "allow": sorted(allow), "when": when,
-             "reason": f"accepted baseline from {defname} ({datetime.date.today()}, {who}): "
-                       f"{it['desc'][:80]}"}
-        rules.append(r)
-        index[k] = r
-        added += 1
-    header = ("# Accepted-baseline expectations, written by sbnd-healthcheck --write-baseline.\n"
-              "# Each rule marks an oddity seen in a reviewed sample as expected for the same\n"
-              "# sample type / file type / stream. Edit or delete rules freely.\n")
-    with open(path, "w") as f:
-        f.write(header)
-        yaml.safe_dump({"expected": rules}, f, sort_keys=False, width=120, allow_unicode=True)
-    return added, len(rules)
 
 
 def verdict(all_checks):
@@ -686,10 +722,9 @@ def parse_args(argv):
     p.add_argument("--save-reference", action="store_true",
                    help="save this run's full list of branches as the reference for its file type "
                         "(expectations/references/<filetype>.json); later runs report branches missing from it")
-    p.add_argument("--write-baseline", metavar="YAML", default=None,
-                   help="after reviewing a run: append every flagged row as an expected-oddity rule "
-                        "(scoped to this sample type, file type and SAM data_stream) to this YAML. "
-                        "Put it in expectations/baselines/ to have default.yaml pick it up.")
+    p.add_argument("--reference-set", default=None, metavar="NAME",
+                   help="use (and with --save-reference, write) this reference set instead of the one "
+                        "chosen from the sample's data/mc type and software version")
     return p.parse_args(argv)
 
 
@@ -727,19 +762,22 @@ def main(argv=None):
             if paths:
                 results = stage_inspect(args, paths, mds, exp, sample, all_checks)
                 items = aggregate(results, exp, sample)
-                missing_rows, ref_info = compare_reference(items, results, exp, sample)
+                missing_rows, ref_info = compare_reference(items, results, exp, sample, summary,
+                                                           args.reference_set)
                 collections, flagged, known = stage_summary(args, items, exp, sample, all_checks,
                                                             missing_rows, ref_info)
                 if args.save_reference:
-                    for ft in sorted({r["type"] for r in results}):
-                        p = reference.save(exp.references_dir, ft,
-                                           reference.ids_for(items, results, ft), args.defname, summary)
-                        console.print(f"  [blue]Saved {ft} reference ({args.defname}) to {p}[/]")
-                if args.write_baseline:
-                    added, total = write_baseline(args.write_baseline, flagged, args.defname,
-                                                  sample, exp.stream)
-                    console.print(f"  [blue]Wrote {added} new rule(s) to {args.write_baseline} "
-                                  f"({total} total). They apply from the next run.[/]")
+                    rset = reference_set(exp, sample, _first(summary.get("software")),
+                                         _first(summary.get("stream")), args.reference_set)
+                    if rset is None:
+                        console.print("  [red]No reference set matches this sample; add one under "
+                                      "`references:` in the expectations YAML, or pass --reference-set[/]")
+                    for ft in sorted({r["type"] for r in results}) if rset else []:
+                        p = reference.save(rset["dir"], ft, reference.ids_for(items, results, ft),
+                                           args.defname, summary, sample, reference.statuses_for(items, ft),
+                                           reference.mode_fracs_for(items, ft))
+                        console.print(f"  [blue]Saved {ft} reference for set '{rset['name']}' "
+                                      f"({args.defname}) to {p}[/]")
 
     v = verdict(all_checks)
     style, code = VERDICT[v]
@@ -753,7 +791,7 @@ def main(argv=None):
         body.append(Text.from_markup(f"{ICON['FAIL']} {c.message}"))
     if v == "WEIRD":
         body.append(Text("Something looks off: review the flagged items / warnings above. "
-                         "Expected oddities can be recorded in the expectations YAML.", style="dim"))
+                         "Oddities that match the reference sample count as expected.", style="dim"))
     console.print(Panel(Group(*body), box=box.HEAVY, border_style=style.split()[-1], expand=False))
 
     # Reports

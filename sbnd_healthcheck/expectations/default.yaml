@@ -19,6 +19,10 @@ thresholds:
   mostly_nan: 0.5          # MOSTLY_NAN if more than this fraction of values are NaN
   mostly_sentinel: 0.95    # MOSTLY_SENTINEL if more than this fraction are sentinel values
   max_empty_file_fraction: 0.10     # SAM: more than this fraction of 0-event files -> WARN (else INFO)
+  reference_mode_fraction: 0.9     # CONSTANT now but OK in the reference counts as expected if the
+                                    # reference was already >= this fraction one value
+  small_file_ratio: 0.2             # SAM: file size per event below this x median -> "small" file
+  max_small_file_fraction: 0.01     # SAM: more than this fraction of small files -> WARN (else INFO)
   likely_empty_bytes_per_event: 40   # art: payload/event below this -> LIKELY_EMPTY (fallback)
   likely_empty_vs_absent: 1.15       # art: payload/event <= this x (median never-present product) -> LIKELY_EMPTY
 
@@ -35,14 +39,51 @@ skip_trees:
 skip_leaves:
   - '\.\.totarraysize$'     # flatCAF bookkeeping, duplicates ..length
 
-# Extra rule files (globs relative to this file). baselines/ holds rules accepted from
-# reviewed samples via `sbnd-healthcheck <def> --write-baseline expectations/baselines/<name>.yaml`.
-include:
-  - 'baselines/*.yaml'
 
-# Reference snapshots (one JSON per file type) for the missing-branch check; written with
-# `sbnd-healthcheck <def> --save-reference`. Currently: gen1 Post1e20 offbeam+light (2026-10).
-references_dir: references
+# Reference sets. A reference is one reviewed SAM definition per file type. Its snapshot
+# (<dir>/<filetype>.json) records every branch and each branch's status (OK, EMPTY, CONSTANT,
+# ...). A new sample is compared branch by branch: the same status as the reference counts as
+# expected; a branch that is missing, or whose status changed, is WEIRD.
+# The first set whose `when` matches is used (sample: data|mc; version: regex on the SAM
+# software version; stream: regex, full match, on data_stream). Sets may share a dir.
+# Write a snapshot with:  sbnd-healthcheck <def> --save-reference --reference-set "<name>"
+references:
+  - name: gen2 data bnblight
+    description: Gen2 Run3 Fixed Dev beam+light data, v10_14_02_08
+    dir: references/gen2_data_bnblight
+    when: {sample: data, version: '^v10_14_', stream: bnblight}
+  - name: gen2 data offbeamlight
+    description: Gen2 Run3 Fixed Dev offbeam+light data, v10_14_02_08
+    dir: references/gen2_data_offbeamlight
+    when: {sample: data, version: '^v10_14_', stream: offbeamlight}
+  - name: gen2 data crossingmuon
+    description: Gen2 Run2 2026 Summer DENT_SN crossing-muon data, v10_14_02_04
+    dir: references/gen2_data_crossingmuon
+    when: {sample: data, version: '^v10_14_', stream: crossingmuon}
+  - name: gen2 data (other streams)
+    description: no reference for this stream yet; using Gen2 Run3 Fixed Dev beam+light, v10_14_02_08
+    dir: references/gen2_data_bnblight
+    when: {sample: data, version: '^v10_14_'}
+  - name: mc v10_14
+    description: Gen2 GENIE INCL MC (prodgenie corsika proton rockbox0p1 CV), v10_14_02_09
+    dir: references/mc_v10_14
+    when: {sample: mc, version: '^v10_14_'}
+  - name: mc v10_22
+    description: MCP2025C prodgenie CV test campaign, v10_22_00
+    dir: references/mc_v10_22
+    when: {sample: mc, version: '^v10_22_'}
+  - name: mc v10_06
+    description: GiBUU fake-data MC, v10_06_00_02 reco1/larcv + v10_06_00_09 calib/caf/flatcaf
+    dir: references/mc_v10_06
+    when: {sample: mc, version: '^v10_06_'}
+  - name: gen1 data bnblight
+    description: SBND Run 1 Post1e20 gen1 beam+light data (v10_06_00_02 reco1/larcv, v10_06_00_09 calib/caf/flatcaf)
+    dir: references/gen1_data_bnblight
+    when: {sample: data, version: '^v10_06_', stream: bnblight}
+  - name: gen1 data offbeamlight
+    description: SBND Run 1 Post1e20 gen1 offbeam+light data (v10_06_00_02 reco1/larcv, v10_06_00_09 calib/caf/flatcaf)
+    dir: references/gen1_data
+    when: {}            # gen1 offbeam data, and the fallback for anything not matched above
 
 # Understood problems we still want to notice. Flagged items matching a rule (missing vs the
 # reference, or empty/NaN/...) stay WEIRD but are grouped under the label in a "Known issues"

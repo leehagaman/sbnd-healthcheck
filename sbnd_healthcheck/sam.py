@@ -127,7 +127,8 @@ def event_count(md):
     return n
 
 
-def metadata_checks(defname, files, meta_files, mds, max_empty_fraction=0.1):
+def metadata_checks(defname, files, meta_files, mds, max_empty_fraction=0.1,
+                    small_file_ratio=0.2, max_small_fraction=0.01):
     """Checks that need only SAM metadata (run over meta_files, all files or a sample)."""
     checks = []
     if not files:
@@ -166,6 +167,21 @@ def metadata_checks(defname, files, meta_files, mds, max_empty_fraction=0.1):
                             details=zero[:20]))
     else:
         checks.append(Check("PASS", "sam.event_count", f"{tot} events total, none of the files empty"))
+
+    # Files far smaller per event than the rest usually hold fewer events than event_count says
+    # (seen in gen1: a 50-event flatCAF holding 2 entries). Cheap to spot from metadata alone.
+    per = sorted((md["file_size"] / event_count(md), f) for f, md in mds.items()
+                 if md.get("file_size") and event_count(md))
+    if len(per) >= 20:
+        med = per[len(per) // 2][0]
+        small = [f for x, f in per if x < small_file_ratio * med]
+        if small:
+            frac = len(small) / len(per)
+            checks.append(Check("WARN" if frac > max_small_fraction else "INFO", "sam.small_files",
+                                f"{len(small)}/{len(per)} files ({100*frac:.2f}%) are under "
+                                f"{100*small_file_ratio:.0f}% of the median size per event "
+                                f"({med/1e3:.0f} kB): their event_count may be wrong",
+                                details=small[:20]))
 
     bad = [f for f, md in mds.items() if md.get("content_status", "good") != "good"]
     if bad:

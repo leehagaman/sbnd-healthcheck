@@ -48,10 +48,25 @@ class Expectations:
         self.mostly_nan = float(cfg.get("thresholds", {}).get("mostly_nan", 0.5))
         self.mostly_sentinel = float(cfg.get("thresholds", {}).get("mostly_sentinel", 0.95))
         self.likely_empty_bytes = float(cfg.get("thresholds", {}).get("likely_empty_bytes_per_event", 40))
+        self.small_file_ratio = float(cfg.get("thresholds", {}).get("small_file_ratio", 0.2))
+        self.max_small_file_fraction = float(cfg.get("thresholds", {}).get("max_small_file_fraction", 0.01))
+        self.ref_mode_frac = float(cfg.get("thresholds", {}).get("reference_mode_fraction", 0.9))
         self.max_empty_file_fraction = float(cfg.get("thresholds", {}).get("max_empty_file_fraction", 0.1))
         self.likely_empty_factor = float(cfg.get("thresholds", {}).get("likely_empty_vs_absent", 1.15))
         self.process_aliases = [(re.compile(k), v) for k, v in (cfg.get("process_aliases") or {}).items()]
-        self.references_dir = os.path.join(os.path.dirname(path), cfg.get("references_dir", "references"))
+        # Reference sets for the missing-branch check: the first set whose `when` matches the
+        # sample (data/mc, SAM software version, stream) is used. Each set is a folder with one
+        # <filetype>.json snapshot per file type.
+        here = os.path.dirname(path)
+        self.reference_sets = []
+        for r in cfg.get("references", []) or []:
+            when = r.get("when", {}) or {}
+            self.reference_sets.append({
+                "name": r["name"], "description": r.get("description", ""),
+                "dir": os.path.join(here, r["dir"]),
+                "sample": when.get("sample"),
+                "version": re.compile(when["version"]) if when.get("version") else None,
+                "stream": re.compile(when["stream"]) if when.get("stream") else None})
         # known_issues: understood problems we still want to see. Matching flagged items stay
         # WEIRD but are reported together under the label instead of in the flagged list.
         self.known = []
@@ -108,6 +123,23 @@ class Expectations:
         return sev, ""
 
 
+def reference_set(exp, sample, version, stream, name=None):
+    """The reference set for this sample (or the one called `name`), or None."""
+    for r in exp.reference_sets:
+        if name is not None:
+            if r["name"] == name:
+                return r
+            continue
+        if r["sample"] and r["sample"] != sample:
+            continue
+        if r["version"] and not (version and r["version"].search(version)):
+            continue
+        if r["stream"] and not (stream and r["stream"].fullmatch(stream)):
+            continue
+        return r
+    return None
+
+
 def known_issue(exp, item_id, status, sample, filetype):
     """-> label of the first known_issues rule matching this flagged item, or None."""
     for k in exp.known:
@@ -130,7 +162,8 @@ def default_expectations_path():
 def empty_stats():
     return {"files": 0, "unreadable": 0, "entries": 0, "values": 0, "events_nonempty": None,
             "nan": 0, "inf": 0, "sentinel": 0, "min": math.inf, "max": -math.inf,
-            "sum": 0.0, "nunique": 0, "first": None, "is_string": False, "error": None}
+            "sum": 0.0, "nunique": 0, "first": None, "is_string": False, "error": None,
+            "mode_counts": {}, "mode_n": 0, "mode_frac": None}
 
 
 def merge_stats(agg, s):
@@ -149,6 +182,12 @@ def merge_stats(agg, s):
     agg["sum"] += s["sum"]
     agg["nunique"] = max(agg["nunique"], s["nunique"])
     agg["is_string"] = agg["is_string"] or s["is_string"]
+    # most common value and how often it occurs (per-file modes combined; approximate)
+    if s.get("mode_n"):
+        key = str(s["mode"])
+        agg["mode_counts"][key] = agg["mode_counts"].get(key, 0) + s["mode_count"]
+        agg["mode_n"] += s["mode_n"]
+        agg["mode_frac"] = max(agg["mode_counts"].values()) / agg["mode_n"]
     if agg["first"] is None:
         agg["first"] = s["first"]
     elif s["first"] is not None and s["is_string"] and s["first"] != agg["first"]:

@@ -56,8 +56,13 @@ def leaf_stats(branch, entry_stop, sentinels):
             vals = [v for v in vals if isinstance(v, (str, bytes))] or vals
             s["is_string"] = True
             s["values"] = len(vals)
-            s["nunique"] = len(set(map(str, vals)))
-            s["first"] = str(vals[0]) if vals else None
+            sv = list(map(str, vals))
+            s["nunique"] = len(set(sv))
+            s["first"] = sv[0] if sv else None
+            if sv:
+                from collections import Counter
+                m, k = Counter(sv).most_common(1)[0]
+                s["mode"], s["mode_count"], s["mode_n"] = m, k, len(sv)
             return s
         if ak.fields(arr):
             # A leaf holding structs (e.g. CAF slc.truth.plane[2][3]): flattening would mix
@@ -84,7 +89,9 @@ def leaf_stats(branch, entry_stop, sentinels):
             s["sentinel"] = int(np.isin(fin, sentinels).sum())
             with np.errstate(all="ignore"):
                 s["min"], s["max"], s["sum"] = float(fin.min()), float(fin.max()), float(fin.sum())
-            s["nunique"] = int(np.unique(fin[:20000]).size)
+            u, cnt = np.unique(fin[:200000], return_counts=True)
+            s["nunique"] = int(u.size)
+            s["mode"], s["mode_count"], s["mode_n"] = float(u[cnt.argmax()]), int(cnt.max()), int(cnt.sum())
             s["first"] = float(fin[0])
     except Exception as e:
         s["error"] = f"{type(e).__name__}: {e}"[:200]
@@ -318,9 +325,15 @@ def scan_file(path, md, exp, sample, entry_stop=None, on_start=None, on_step=Non
         n = res["entries"]
         if n == 0:
             checks.append(Check("FAIL", "file.entries.zero", f"{'/'.join(mtrees[:1])} has 0 entries"))
-        if sam_n is not None and n != sam_n:
+        if sam_n is not None and n > sam_n:
             checks.append(Check("FAIL", "file.entries.sam",
                                 f"{n} entries in file but SAM event_count = {sam_n}"))
+        elif sam_n is not None and n < sam_n:
+            # downstream metadata is mostly copied from the parent, so a file that lost events
+            # in processing can keep the parent's count: worth a look, not necessarily broken
+            checks.append(Check("WARN", "file.entries.sam",
+                                f"{n} entries in file but SAM event_count = {sam_n} "
+                                f"(fewer events than SAM)"))
         elif sam_n is not None:
             checks.append(Check("PASS", "file.entries.sam", f"{n} entries = SAM event_count"))
 
@@ -329,13 +342,19 @@ def scan_file(path, md, exp, sample, entry_stop=None, on_start=None, on_step=Non
     sam_list = None
     if md and md.get("sbnd.event_number_list"):
         sam_list = sorted(int(x) for x in md["sbnd.event_number_list"].split("_") if x)
-    if evs is not None and sam_list is not None:
+    if evs is not None and sam_list is not None and not sam_list and evs:
+        # e.g. sbnd.event_number_list = "_" although event_count = 50: the metadata is
+        # incomplete, the file itself may be fine
+        checks.append(Check("WARN", "file.events.sam",
+                            f"SAM sbnd.event_number_list is empty although the file has {len(evs)} "
+                            f"events (SAM event_count = {sam_n}): incomplete metadata"))
+    elif evs is not None and sam_list is not None:
         if sorted(evs) == sam_list:
             checks.append(Check("PASS", "file.events.sam", "Event numbers match SAM event_number_list"))
         else:
             miss = sorted(set(sam_list) - set(evs))
             extra = sorted(set(evs) - set(sam_list))
-            checks.append(Check("FAIL", "file.events.sam",
+            checks.append(Check("FAIL" if extra else "WARN", "file.events.sam",
                                 f"Event numbers differ from SAM event_number_list "
                                 f"({len(miss)} missing, {len(extra)} extra)",
                                 details=[f"missing: {miss[:20]}", f"extra: {extra[:20]}"]))
